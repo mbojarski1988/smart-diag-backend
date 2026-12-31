@@ -1,9 +1,10 @@
 # Dependencies
 /vendor/
 
-# Environment
-.env.local
-.env.*.local
+# Environment (local overrides; never commit secrets)
+/.env.local
+/.env.local.php
+/.env.*.local
 
 # Symfony cache & logs
 /var/
