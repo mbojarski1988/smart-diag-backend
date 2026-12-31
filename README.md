@@ -105,15 +105,38 @@ make cs        # PHP_CodeSniffer (PSR-12)
 make check     # test + analyse + cs
 ```
 
-## Environment Variables
+## Configuration
 
-| Variable | Default | Purpose |
-|----------|---------|---------|
+Committed defaults live in `.env` and are safe placeholders for local development. Symfony loads `.env`, then `.env.local` (and `.env.$APP_ENV` / `.env.$APP_ENV.local` when those files exist). Real environment variables override the files.
+
+1. Copy the committed defaults and create a git-ignored override file:
+
+```bash
+cp .env .env.local
+```
+
+2. Edit `.env.local` and replace every `!ChangeMe!` value. Set `AI_GITHUB_TOKEN` if you use the AI endpoints. Point `DATABASE_URL` and `REDIS_URL` at your local services when you are not using Docker Compose (`db` / `redis`).
+
+3. Generate a JWT key pair whose passphrase matches `JWT_PASSPHRASE` (Docker Compose does this on first start if the keys are missing):
+
+```bash
+php bin/console lexik:jwt:generate-keypair
+```
+
+Do not commit `.env.local`, `.env.local.php`, `.env.*.local`, or `config/jwt/private.pem`.
+
+| Variable | Default in `.env` | Purpose |
+|----------|-------------------|---------|
+| `APP_ENV` | `dev` | Symfony environment |
+| `APP_SECRET` | `!ChangeMe!` | Framework secret; override locally and in production |
+| `ADMIN_API_KEY` | `!ChangeMe!` | License admin endpoints |
 | `DATABASE_URL` | `postgresql://vin:vin@db:5432/vin` | PostgreSQL 16 |
 | `REDIS_URL` | `redis://redis:6379` | Redis cache |
-| `ADMIN_API_KEY` | `change-me-admin-key` | License admin endpoints |
-| `JWT_PASSPHRASE` | `change-me-jwt-passphrase` | JWT key passphrase |
-| `AI_GITHUB_TOKEN` | *(required)* | GitHub AI Models API token |
+| `JWT_PASSPHRASE` | `!ChangeMe!` | Passphrase for `config/jwt/*.pem` |
+| `CORS_ALLOW_ORIGIN` | `http://localhost:5173` | Allowed browser origin |
+| `AI_GITHUB_TOKEN` | *(empty)* | GitHub AI Models API token |
+
+**Production:** set `APP_ENV=prod` and provide real values for `APP_SECRET`, `ADMIN_API_KEY`, `DATABASE_URL`, `REDIS_URL`, `JWT_PASSPHRASE`, and `CORS_ALLOW_ORIGIN`. Generate the JWT key pair on the server (or inject the PEMs) with that passphrase. Set `AI_GITHUB_TOKEN` when AI completions are enabled. Prefer real environment variables or a server-only `.env.local`; never put production secrets in committed files.
 
 ## Project Structure
 
