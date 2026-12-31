@@ -125,6 +125,8 @@ php bin/console lexik:jwt:generate-keypair
 
 Do not commit `.env.local`, `.env.local.php`, `.env.*.local`, or `config/jwt/private.pem`.
 
+Docker Compose sets container environment variables directly, so those values win over `.env.local`. Compose reads `JWT_PASSPHRASE` from the host environment or the committed `.env` default. If `config/jwt/private.pem` already exists from an earlier passphrase, either export the old `JWT_PASSPHRASE` before `docker compose up`, or delete `config/jwt/*.pem` and restart so the entrypoint can generate a new pair.
+
 | Variable | Default in `.env` | Purpose |
 |----------|-------------------|---------|
 | `APP_ENV` | `dev` | Symfony environment |
